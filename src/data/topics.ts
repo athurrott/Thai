@@ -1,0 +1,108 @@
+import type { CoreTopicId, TopicGuide, TopicMeta } from '../types/curriculum';
+
+export const TOPICS: TopicMeta[] = [
+  { id: 'all', label: 'All Topics', levelHint: '1–3' },
+  { id: 'possessive', label: 'Possessives (ของ)', levelHint: 'Thai 1 & 3' },
+  { id: 'comparative', label: 'Comparatives & Superlatives', levelHint: 'Thai 1 & 2' },
+  { id: 'shopping', label: 'Shopping & Bargaining', levelHint: 'Thai 1' },
+  { id: 'spatial', label: 'Spatial Prepositions', levelHint: 'Thai 1 & 2' },
+  { id: 'food', label: 'Food, Drinks & Classifiers', levelHint: 'Thai 2' },
+  { id: 'routines', label: 'Time, Weather & Routines', levelHint: 'Thai 1 & 3' },
+  { id: 'questions', label: 'Questions, Origins & Particles', levelHint: 'Thai 1 & 2' },
+  { id: 'tenses', label: 'Negation, Ability & Aspect', levelHint: 'Thai 1–3' },
+  { id: 'family', label: 'Family, Age & Jobs', levelHint: 'Thai 3' },
+  { id: 'descriptions', label: 'Colours, Appearance & Taste', levelHint: 'Thai 1–3' },
+  { id: 'mistakes', label: 'Review Mistakes', levelHint: 'Retry' },
+];
+
+export const TOPIC_GUIDES: Record<CoreTopicId, TopicGuide> = {
+  possessive: {
+    title: 'Possessive Word Order (ของ khɔ̌ɔŋ)',
+    pattern: '[Possessed Noun] + ของ (khɔ̌ɔŋ) + [Owner]',
+    exampleThai: 'บ้าน ของ ผม',
+    examplePhonetic: 'bâan khɔ̌ɔŋ phǒm',
+    exampleEnglish: 'My house (literally "house of me")',
+    tip: 'Thai puts the thing owned first, followed by ของ (khɔ̌ɔŋ), then the owner. Use เป็น (bpen) before nouns, never before adjectives.',
+  },
+  comparative: {
+    title: 'Comparatives (กว่า / มากกว่า / น้อยกว่า)',
+    pattern: '[A] + [Adj] + กว่า (gwàa) + [B]  |  [Verb] + [Obj A] + มากกว่า/น้อยกว่า + [Obj B]',
+    exampleThai: 'เชียงใหม่ เล็ก กว่า กรุงเทพฯ',
+    examplePhonetic: 'chiaŋ-mài lék gwàa gruŋ-thêep',
+    exampleEnglish: 'Chiang Mai is smaller than Bangkok',
+    tip: 'Adjectives act as verbs—never put เป็น (bpen) before an adjective! Use กว่า after adjectives, and มากกว่า / น้อยกว่า when comparing objects or actions.',
+  },
+  shopping: {
+    title: 'Shopping & Price Negotiation',
+    pattern: '[Item] + เท่าไหร่ (thâw-rài)  |  ลด หน่อย ได้ไหม (lót nɔ̀ɔy dâay mǎi)',
+    exampleThai: 'ลด หน่อย ได้ไหม คะ',
+    examplePhonetic: 'lót nɔ̀ɔy dâay mǎi khá',
+    exampleEnglish: 'Can you give me a discount, please?',
+    tip: 'Use เท่าไหร่ (thâw-rài) for prices, หน่อย (nɔ̀ɔy) to soften a request ("please"), and place ไม่ (mâi) right before เอา (aw) to decline.',
+  },
+  spatial: {
+    title: 'Spatial Prepositions & Locations',
+    pattern: '[Place A] + อยู่ (yùu) + [Preposition] + [Place B]  |  [Prep] + [Place] + มี + [Noun + Num + Clf]',
+    exampleThai: 'ตลาด อยู่ ตรงข้าม กับ สถานีตำรวจ',
+    examplePhonetic: 'dtà-làat yùu dtroŋ-khâam gàp sà-thǎa-nii dtam-rùat',
+    exampleEnglish: 'The market is opposite the police station',
+    tip: 'Always use อยู่ (yùu) for location—never เป็น (bpen). For items in a spot, start with the location: บน เก้าอี้ มี แมว 3 ตัว.',
+  },
+  food: {
+    title: 'Food Ordering & Classifiers',
+    pattern: '[ผม/ฉัน] + ขอ/เอา + [Dish] + (ไม่)ใส่ + [Item] + [Num] + [Classifier]',
+    exampleThai: 'ขอ ข้าวเปล่า สอง จาน ครับ',
+    examplePhonetic: 'khɔ̌ɔ khâaw-bplàaw sɔ̌ɔŋ jaan khráp',
+    exampleEnglish: 'I would like 2 plates of plain rice',
+    tip: 'Classifiers ALWAYS come after the number: Noun + Number + Classifier. Plates = จาน (jaan), bowls = ถ้วย (thûay), glasses = แก้ว (gɛ̂ɛw), books = เล่ม (lêm).',
+  },
+  routines: {
+    title: 'Time Expressions & Daily Routines',
+    pattern: 'ปกติ + [Subj] + [Verb]  |  ตั้งแต่ [Start] ถึง [End]  |  [Unit] + ละ + กี่ + [Clf]',
+    exampleThai: 'ผม เรียนภาษาไทย อาทิตย์ ละ 3 วัน',
+    examplePhonetic: 'phǒm rian phaa-sǎa thai aa-thít lá sǎam wan',
+    exampleEnglish: 'I study Thai 3 days per week',
+    tip: 'Time frames like ปกติ (normally) or ก่อน (before) sit at the front. Use กี่ (gìi) before time classifiers (ชั่วโมง, วัน) and ตั้งแต่ ... ถึง for ranges.',
+  },
+  questions: {
+    title: 'Questions & Polite Particles (ไหม / อะไร / ที่ไหน)',
+    pattern: '[Statement] + ไหม (mǎi) + [ครับ/คะ]  |  [Subj] + [Verb] + [Question Word] + [ครับ/คะ]',
+    exampleThai: 'คุณ ชอบ กิน อะไร คะ',
+    examplePhonetic: 'khun chɔ̂ɔp gin à-rai khá',
+    exampleEnglish: 'What do you like to eat? (female speaker)',
+    tip: 'Unlike English, Thai does NOT move question words to the front! Keep Subject + Verb + Question Word (อะไร, ที่ไหน, เมื่อไหร่), and place ไหม at the end for yes/no questions.',
+  },
+  tenses: {
+    title: 'Negation, Ability & Aspect (ไม่ / ได้ / กำลัง / เคย / จะ)',
+    pattern: '[Subj] + (ไม่ / กำลัง / จะ / เคย) + [Verb] + [Obj]  |  [Subj] + [Verb] + ได้ / ไม่ได้',
+    exampleThai: 'ผม ยัง ไม่ เคย ไป เชียงราย ครับ',
+    examplePhonetic: 'phǒm yaŋ mâi khəəy bpai chiaŋ-raai khráp',
+    exampleEnglish: 'I have never been to Chiang Rai yet',
+    tip: 'Thai verbs never conjugate for tense! Place markers right before the verb: กำลัง (in progress), จะ (will), เคย (ever), ยังไม่ (not yet). Put ได้ / ไม่ได้ at the end for ability.',
+  },
+  family: {
+    title: 'Family, Age, Jobs & Copula เป็น',
+    pattern: '[Subj] + เป็น + [Job/Noun]  |  ครอบครัวของ + [Person] + มี + [Num] + คน  |  [Subj] + อายุ + [Num] + ปี',
+    exampleThai: 'ครอบครัว ของ ผม มี 4 คน ครับ',
+    examplePhonetic: 'khrɔ́ɔp-khrua khɔ̌ɔŋ phǒm mii 4 khon khráp',
+    exampleEnglish: 'There are 4 people in my family',
+    tip: 'Use เป็น (bpen) before nouns (jobs, nationalities, relationships), NEVER before adjectives! Use คน (khon) to count people and ปี (bpii) for age.',
+  },
+  descriptions: {
+    title: 'Colours, Appearance, Taste & Conjunctions',
+    pattern: '[Subj] + [Adj1] + และ/แต่ + [Adj2]  |  [Item] + สี + [Colour]  |  [Dish] + รสชาติ + เป็นยังไง',
+    exampleThai: 'อาหาร อร่อย แต่ แพง',
+    examplePhonetic: 'aa-hǎan à-rɔ̀ɔy dtɛ̀ɛ phɛɛŋ',
+    exampleEnglish: 'The food is delicious but expensive',
+    tip: 'Connect adjectives with และ (and) or แต่ (but). Colours follow the noun (เสื้อ สีขาว), and taste/appearance questions use เป็นยังไง (how is it?).',
+  },
+};
+
+export const PHONETIC_LEGEND = [
+  { ipa: 'ɔ', desc: '"aw" as in ', example: 'khɔ̌ɔŋ' },
+  { ipa: 'ɛ', desc: '"ae" as in ', example: 'fɛɛn' },
+  { ipa: 'ɯ', desc: 'unrounded "u" (', example: 'sɯ̂a', suffix: ')' },
+  { ipa: 'ə', desc: '"er" as in ', example: 'khəəy' },
+  { ipa: 'ŋ', desc: '"ng" as in ', example: 'gûŋ' },
+  { ipa: 'à á â ǎ', desc: 'low, high, falling, rising', example: '' },
+];
