@@ -49,3 +49,22 @@ export function playTone(type: ToneType, enabled: boolean): void {
     // Ignore audio errors when autoplay/audio context is blocked
   }
 }
+
+let activeSentenceAudio: HTMLAudioElement | null = null;
+
+export function playSentenceAudio(exerciseId: string): void {
+  try {
+    if (activeSentenceAudio) {
+      activeSentenceAudio.pause();
+      activeSentenceAudio.currentTime = 0;
+    }
+    const base = import.meta.env.BASE_URL || '/';
+    const audio = new Audio(`${base}audio/${encodeURIComponent(exerciseId)}.mp3`);
+    activeSentenceAudio = audio;
+    void audio.play().catch(() => {
+      // Ignore missing audio files (before generation) or autoplay blocks
+    });
+  } catch {
+    // Ignore audio playback errors
+  }
+}

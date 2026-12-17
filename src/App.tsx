@@ -16,7 +16,7 @@ import type {
   ThaiFontId,
   ThaiToken,
 } from './types/curriculum';
-import { playTone } from './utils/audio';
+import { playSentenceAudio, playTone } from './utils/audio';
 import { adaptExerciseForMode } from './utils/exerciseAdapter';
 import { shuffleArray } from './utils/shuffle';
 import { DEFAULT_APP_STATE, loadAppState, saveAppState } from './utils/storage';
@@ -331,6 +331,9 @@ export default function App() {
 
     setRoundState((prev) => ({ ...prev, checked: true, isCorrect: correct }));
     playTone(correct ? 'correct' : 'wrong', appState.soundOn);
+    if (correct && appState.soundOn) {
+      playSentenceAudio(currentExercise.id);
+    }
 
     setAppState((prev) => {
       const nextStreak = correct ? prev.streak + 1 : 0;

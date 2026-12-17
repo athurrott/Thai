@@ -5,6 +5,7 @@ import {
   Lightbulb,
   MessageCircle,
   RotateCcw,
+  Volume2,
 } from 'lucide-react';
 import { TOPICS } from '../data/topics';
 import type {
@@ -13,6 +14,7 @@ import type {
   ThaiToken,
   TopicScope,
 } from '../types/curriculum';
+import { playSentenceAudio } from '../utils/audio';
 import { BlankExerciseView } from './BlankExerciseView';
 import { FixExerciseView } from './FixExerciseView';
 import { TilesExerciseView } from './TilesExerciseView';
@@ -261,9 +263,20 @@ export function Workspace({
               : 'Not quite — compare with the TSL solution:'}
           </span>
         </div>
-        <div className="solution-readout">
-          <div className="thai-text">{solution.thai}</div>
-          <div className="phonetic-text">{solution.phonetic}</div>
+        <div className="solution-row">
+          <div className="solution-readout">
+            <div className="thai-text">{solution.thai}</div>
+            <div className="phonetic-text">{solution.phonetic}</div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-outline listen-btn"
+            onClick={() => playSentenceAudio(exercise.id)}
+            title="Listen to Thai pronunciation"
+          >
+            <Volume2 className="icon-sm" aria-hidden="true" />
+            <span>Listen</span>
+          </button>
         </div>
         <p className="grammar-explain">{exercise.explanation}</p>
       </div>

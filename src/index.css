@@ -1040,3 +1040,19 @@
   align-items: center;
   gap: var(--space-xs);
 }
+
+.solution-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.solution-row .solution-readout {
+  flex: 1 1 auto;
+}
+
+.listen-btn {
+  flex-shrink: 0;
+}
