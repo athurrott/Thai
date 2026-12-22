@@ -16,10 +16,12 @@ import type {
   ThaiFontId,
   ThaiToken,
 } from './types/curriculum';
-import { playSentenceAudio, playTone } from './utils/audio';
+import { playSentenceAudio, playTone, stopSentenceAudio } from './utils/audio';
 import { adaptExerciseForMode } from './utils/exerciseAdapter';
 import { shuffleArray } from './utils/shuffle';
 import { DEFAULT_APP_STATE, loadAppState, saveAppState } from './utils/storage';
+
+const EMPTY_IDS: string[] = [];
 
 const THAI_FONT_STACKS: Record<ThaiFontId, string> = {
   noto: "'Noto Sans Thai', 'DM Sans', sans-serif",
@@ -99,6 +101,10 @@ function buildRound(ex: Exercise | null, attemptSeed: number, sessionSeed: numbe
 
 export default function App() {
   const [appState, setAppState] = useState<AppState>(() => loadAppState());
+  const [pinnedMistakeId, setPinnedMistakeId] = useState<string | null>(null);
+
+  const activeMissedIds = appState.topicScope === 'mistakes' ? appState.missedIds : EMPTY_IDS;
+  const activePinnedMistakeId = appState.topicScope === 'mistakes' ? pinnedMistakeId : null;
 
   const filteredExercises = useMemo(() => {
     const base = EXERCISES.filter((ex) => {
@@ -106,7 +112,7 @@ export default function App() {
         return false;
       }
       if (appState.topicScope === 'mistakes') {
-        return appState.missedIds.includes(ex.id);
+        return activeMissedIds.includes(ex.id) || ex.id === activePinnedMistakeId;
       }
       if (appState.topicScope === 'custom') {
         return appState.selectedTopics.includes(ex.topic);
@@ -137,11 +143,15 @@ export default function App() {
     appState.randomOrder,
     appState.questionLimit,
     appState.sessionSeed,
-    appState.missedIds,
+    activeMissedIds,
+    activePinnedMistakeId,
   ]);
 
   const safeIndex =
-    filteredExercises.length > 0 && appState.currentIndex < filteredExercises.length
+    filteredExercises.length > 0 &&
+    Number.isInteger(appState.currentIndex) &&
+    appState.currentIndex >= 0 &&
+    appState.currentIndex < filteredExercises.length
       ? appState.currentIndex
       : 0;
   const currentExercise = filteredExercises[safeIndex] ?? null;
@@ -150,13 +160,11 @@ export default function App() {
     buildRound(currentExercise, appState.attempts, appState.sessionSeed),
   );
 
-  // Sync round when currentExercise, mode, or sessionSeed changes
+  // Sync round synchronously when currentExercise, mode, or sessionSeed changes
   const targetRoundKey = makeRoundKey(currentExercise, appState.sessionSeed);
-  useEffect(() => {
-    if (roundState.roundKey !== targetRoundKey) {
-      setRoundState(buildRound(currentExercise, appState.attempts, appState.sessionSeed));
-    }
-  }, [targetRoundKey, roundState.roundKey, currentExercise, appState.attempts, appState.sessionSeed]);
+  if (roundState.roundKey !== targetRoundKey) {
+    setRoundState(buildRound(currentExercise, appState.attempts, appState.sessionSeed));
+  }
 
   // Persist appState changes
   useEffect(() => {
@@ -164,14 +172,20 @@ export default function App() {
   }, [appState]);
 
   const handleSelectLevel = (selectedLevel: LevelId) => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({ ...prev, selectedLevel, currentIndex: 0 }));
   };
 
   const handleSelectMode = (selectedMode: ModeFilter) => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({ ...prev, selectedMode, currentIndex: 0 }));
   };
 
   const handleSelectAllTopics = () => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({
       ...prev,
       topicScope: 'all',
@@ -181,6 +195,8 @@ export default function App() {
   };
 
   const handleSelectMistakes = () => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({
       ...prev,
       topicScope: 'mistakes',
@@ -189,6 +205,8 @@ export default function App() {
   };
 
   const handleToggleCoreTopic = (topic: CoreTopicId) => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => {
       const baseTopics = prev.topicScope === 'custom' ? prev.selectedTopics : [];
       const exists = baseTopics.includes(topic);
@@ -215,6 +233,8 @@ export default function App() {
   };
 
   const handleToggleRandomOrder = (randomOrder: boolean) => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({
       ...prev,
       randomOrder,
@@ -224,10 +244,14 @@ export default function App() {
   };
 
   const handleChangeQuestionLimit = (questionLimit: QuestionLimit) => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({ ...prev, questionLimit, currentIndex: 0 }));
   };
 
   const handleReshuffle = () => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     playTone('tap', appState.soundOn);
     setAppState((prev) => ({
       ...prev,
@@ -237,6 +261,8 @@ export default function App() {
   };
 
   const handleResetFilters = () => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({
       ...prev,
       selectedLevel: 'all',
@@ -259,7 +285,11 @@ export default function App() {
   const handleToggleSound = () => {
     setAppState((prev) => {
       const nextSound = !prev.soundOn;
-      if (nextSound) playTone('tap', true);
+      if (nextSound) {
+        playTone('tap', true);
+      } else {
+        stopSentenceAudio();
+      }
       return { ...prev, soundOn: nextSound };
     });
   };
@@ -334,6 +364,9 @@ export default function App() {
     if (correct && appState.soundOn) {
       playSentenceAudio(currentExercise.id);
     }
+    if (correct && appState.topicScope === 'mistakes') {
+      setPinnedMistakeId(currentExercise.id);
+    }
 
     setAppState((prev) => {
       const nextStreak = correct ? prev.streak + 1 : 0;
@@ -361,22 +394,44 @@ export default function App() {
   };
 
   const handleRetry = () => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setRoundState(buildRound(currentExercise, appState.attempts, appState.sessionSeed));
   };
 
   const handleNext = () => {
+    stopSentenceAudio();
     if (filteredExercises.length === 0) return;
+    if (pinnedMistakeId !== null) {
+      const nextList = filteredExercises.filter((ex) => ex.id !== pinnedMistakeId);
+      const nextIdx = nextList.length > 0 ? safeIndex % nextList.length : 0;
+      setPinnedMistakeId(null);
+      setAppState((prev) => ({ ...prev, currentIndex: nextIdx }));
+      setRoundState(buildRound(nextList[nextIdx] ?? null, appState.attempts, appState.sessionSeed));
+      return;
+    }
+    if (appState.randomOrder && safeIndex + 1 >= filteredExercises.length) {
+      setAppState((prev) => ({
+        ...prev,
+        currentIndex: 0,
+        sessionSeed: prev.sessionSeed + 1,
+      }));
+      return;
+    }
     const nextIdx = (safeIndex + 1) % filteredExercises.length;
     setAppState((prev) => ({ ...prev, currentIndex: nextIdx }));
     setRoundState(buildRound(filteredExercises[nextIdx], appState.attempts, appState.sessionSeed));
   };
 
   const handleSkip = () => {
+    stopSentenceAudio();
     playTone('tap', appState.soundOn);
     handleNext();
   };
 
   const handleResetProgress = () => {
+    stopSentenceAudio();
+    setPinnedMistakeId(null);
     setAppState((prev) => ({
       ...DEFAULT_APP_STATE,
       showPhonetics: prev.showPhonetics,
@@ -389,7 +444,9 @@ export default function App() {
   return (
     <div
       className={`page-grid${appState.showPhonetics ? '' : ' phonetics-hidden'}`}
-      style={{ '--font-thai': THAI_FONT_STACKS[appState.thaiFont] } as CSSProperties}
+      style={{
+        '--font-thai': THAI_FONT_STACKS[appState.thaiFont] ?? THAI_FONT_STACKS.noto,
+      } as CSSProperties}
     >
       <HeaderStats
         streak={appState.streak}

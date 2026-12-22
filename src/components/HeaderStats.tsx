@@ -69,7 +69,12 @@ export function HeaderStats({
           <span className="stat-label">Accuracy</span>
           <span className="stat-value grape">{accuracy}</span>
         </div>
-        <button type="button" className="btn btn-quiet" onClick={onTogglePhonetics}>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          aria-pressed={showPhonetics}
+          onClick={onTogglePhonetics}
+        >
           <Eye className="icon-sm" aria-hidden="true" />
           <span>{showPhonetics ? 'Phonetics: On' : 'Phonetics: Off'}</span>
         </button>
@@ -88,7 +93,12 @@ export function HeaderStats({
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-quiet" onClick={onToggleSound}>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          aria-pressed={soundOn}
+          onClick={onToggleSound}
+        >
           <Volume2 className="icon-sm" aria-hidden="true" />
           <span>{soundOn ? 'Sound: On' : 'Sound: Off'}</span>
         </button>

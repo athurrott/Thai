@@ -38,6 +38,11 @@ const GRAMMAR_PRIORITY = new Set([
   'และ',
   'แต่',
   'ใส่',
+  'ไม่ใส่',
+  'ได้ไหม',
+  'เป็นยังไง',
+  'ละ',
+  'หน่อย',
   'ตั้งแต่',
   'ถึง',
   'ก่อน',
@@ -141,6 +146,20 @@ function pickBlankIndex(tokens: ThaiToken[]): number {
   return Math.max(0, tokens.length - 1);
 }
 
+function buildBlankHint(ex: Exercise, correctChoice: ThaiToken): string {
+  if (ex.mode === 'fix') {
+    return 'Choose the word that completes the natural Thai sentence structure shown in the Grammar Spotlight.';
+  }
+  const leaksThai = ex.hint.includes(correctChoice.th);
+  const leaksPhonetic =
+    correctChoice.ph.length >= 2 &&
+    ex.hint.toLowerCase().includes(correctChoice.ph.toLowerCase());
+  if (leaksThai || leaksPhonetic) {
+    return 'Look at the words before and after the blank and check the Grammar Spotlight for the missing grammar word.';
+  }
+  return ex.hint;
+}
+
 export function toBlankExercise(ex: Exercise, pool: Exercise[]): BlankExercise {
   if (ex.mode === 'blank') return ex;
 
@@ -186,7 +205,7 @@ export function toBlankExercise(ex: Exercise, pool: Exercise[]): BlankExercise {
     sentenceAfter: tokens.slice(blankIdx + 1),
     correctChoice,
     choices: Array.from(choiceMap.values()),
-    hint: ex.hint,
+    hint: buildBlankHint(ex, correctChoice),
     explanation: ex.explanation,
   };
 }

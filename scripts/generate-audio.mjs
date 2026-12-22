@@ -12,7 +12,8 @@ const DATA_FILES = [
 const OUT_DIR = path.resolve('public/audio');
 const MALE_VOICE = process.env.GOOGLE_TTS_MALE_VOICE || 'th-TH-Chirp3-HD-Achird';
 const FEMALE_VOICE = process.env.GOOGLE_TTS_FEMALE_VOICE || 'th-TH-Chirp3-HD-Achernar';
-const SPEAKING_RATE = Number(process.env.GOOGLE_TTS_RATE || '0.9');
+const parsedRate = Number(process.env.GOOGLE_TTS_RATE || '0.9');
+const SPEAKING_RATE = Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : 0.9;
 
 const args = new Set(process.argv.slice(2));
 const DRY_RUN = args.has('--dry-run');
@@ -87,6 +88,10 @@ async function synthesizeToMp3(text, voiceName, apiKey) {
   return Buffer.from(data.audioContent, 'base64');
 }
 
+function hasNonEmptyFile(filePath) {
+  return fs.existsSync(filePath) && fs.statSync(filePath).size > 0;
+}
+
 async function main() {
   const exercises = DATA_FILES.flatMap(loadExercisesFromTs);
   console.log(`Loaded ${exercises.length} exercises.`);
@@ -105,7 +110,7 @@ async function main() {
 
   for (const ex of exercises) {
     const outPath = path.join(OUT_DIR, `${ex.id}.mp3`);
-    if (!FORCE && fs.existsSync(outPath)) {
+    if (!FORCE && hasNonEmptyFile(outPath)) {
       skipped += 1;
       continue;
     }

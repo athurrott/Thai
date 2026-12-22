@@ -132,7 +132,7 @@ export const EXPANDED_EXERCISES: Exercise[] = [
       { th: 'คุณ', ph: 'khun' },
       { th: 'ถึง', ph: 'thɯ̌ŋ' },
       { th: 'เรียน', ph: 'rian' },
-      { th: 'ภาษาไทย', ph: 'phaa-sǎa-thai' },
+      { th: 'ภาษาไทย', ph: 'phaa-sǎa thai' },
       { th: 'ครับ', ph: 'khráp' },
     ],
     correctChoice: { th: 'ทำไม', ph: 'tham-mai' },
@@ -185,7 +185,7 @@ export const EXPANDED_EXERCISES: Exercise[] = [
     sentenceAfter: [
       { th: 'ไป', ph: 'bpai' },
       { th: 'เชียงราย', ph: 'chiaŋ-raai' },
-      { th: 'ค่ะ', ph: 'khâ' },
+      { th: 'ค่ะ', ph: 'khà' },
     ],
     correctChoice: { th: 'เคย', ph: 'khəəy' },
     choices: [

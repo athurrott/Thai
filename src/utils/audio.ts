@@ -52,12 +52,17 @@ export function playTone(type: ToneType, enabled: boolean): void {
 
 let activeSentenceAudio: HTMLAudioElement | null = null;
 
+export function stopSentenceAudio(): void {
+  if (activeSentenceAudio) {
+    activeSentenceAudio.pause();
+    activeSentenceAudio.currentTime = 0;
+    activeSentenceAudio = null;
+  }
+}
+
 export function playSentenceAudio(exerciseId: string): void {
   try {
-    if (activeSentenceAudio) {
-      activeSentenceAudio.pause();
-      activeSentenceAudio.currentTime = 0;
-    }
+    stopSentenceAudio();
     const base = import.meta.env.BASE_URL || '/';
     const audio = new Audio(`${base}audio/${encodeURIComponent(exerciseId)}.mp3`);
     activeSentenceAudio = audio;

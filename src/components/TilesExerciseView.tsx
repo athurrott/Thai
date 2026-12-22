@@ -29,9 +29,18 @@ export function TilesExerciseView({
       ? ' has-tiles'
       : '';
 
-  let nextExpectedTh: string | null = null;
-  if (hintShown && !checked && placedIndices.length < exercise.answer.length) {
-    nextExpectedTh = exercise.answer[placedIndices.length].th;
+  const firstMismatchPos = placedIndices.findIndex(
+    (bankIdx, slotPos) => bankTiles[bankIdx]?.th !== exercise.answer[slotPos]?.th,
+  );
+  const prefixMatches = firstMismatchPos === -1;
+
+  let hintBankIdx: number | null = null;
+  if (hintShown && !checked && prefixMatches && placedIndices.length < exercise.answer.length) {
+    const expectedTh = exercise.answer[placedIndices.length].th;
+    const matchIdx = bankTiles.findIndex(
+      (tile, idx) => !placedIndices.includes(idx) && tile.th === expectedTh,
+    );
+    if (matchIdx !== -1) hintBankIdx = matchIdx;
   }
 
   return (
@@ -46,11 +55,13 @@ export function TilesExerciseView({
           ) : (
             placedIndices.map((bankIdx, slotPos) => {
               const tile = bankTiles[bankIdx];
+              const mismatchClass =
+                hintShown && !checked && slotPos === firstMismatchPos ? ' hint-mismatch' : '';
               return (
                 <button
                   key={`${slotPos}-${bankIdx}`}
                   type="button"
-                  className="word-tile placed"
+                  className={`word-tile placed${mismatchClass}`}
                   disabled={checked}
                   onClick={() => onRemoveTile(slotPos)}
                 >
@@ -82,7 +93,7 @@ export function TilesExerciseView({
                 </button>
               );
             }
-            const glowClass = nextExpectedTh && tile.th === nextExpectedTh ? ' hint-glow' : '';
+            const glowClass = bankIdx === hintBankIdx ? ' hint-glow' : '';
             return (
               <button
                 key={bankIdx}

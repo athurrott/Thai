@@ -82,6 +82,7 @@ export function FilterBar({
                 key={lvl.id}
                 type="button"
                 className={`seg-btn${selectedLevel === lvl.id ? ' active' : ''}`}
+                aria-pressed={selectedLevel === lvl.id}
                 onClick={() => onSelectLevel(lvl.id)}
               >
                 {lvl.label}
@@ -100,6 +101,7 @@ export function FilterBar({
                 key={m.id}
                 type="button"
                 className={`seg-btn${selectedMode === m.id ? ' active' : ''}`}
+                aria-pressed={selectedMode === m.id}
                 onClick={() => onSelectMode(m.id)}
               >
                 {m.label}
@@ -118,6 +120,7 @@ export function FilterBar({
                 key={String(lim.id)}
                 type="button"
                 className={`seg-btn${questionLimit === lim.id ? ' active' : ''}`}
+                aria-pressed={questionLimit === lim.id}
                 onClick={() => onChangeQuestionLimit(lim.id)}
               >
                 {lim.label}
@@ -135,6 +138,7 @@ export function FilterBar({
               <button
                 type="button"
                 className={`seg-btn${!randomOrder ? ' active' : ''}`}
+                aria-pressed={!randomOrder}
                 onClick={() => onToggleRandomOrder(false)}
               >
                 In Order
@@ -142,6 +146,7 @@ export function FilterBar({
               <button
                 type="button"
                 className={`seg-btn${randomOrder ? ' active' : ''}`}
+                aria-pressed={randomOrder}
                 onClick={() => onToggleRandomOrder(true)}
               >
                 Random
@@ -168,45 +173,63 @@ export function FilterBar({
           Grammar Focus (tap multiple topics to combine)
         </span>
         <div className="topic-chips" role="group" aria-labelledby="topic-filter-label">
-          {TOPICS.map((t) => {
-            let countText = '';
-            let isActive = false;
-
-            if (t.id === 'mistakes') {
-              countText = String(missedIds.length);
-              isActive = topicScope === 'mistakes';
-            } else if (t.id === 'all') {
-              countText = `${solvedIds.length}/${exercises.length}`;
-              isActive = topicScope === 'all';
-            } else {
-              const inTopic = exercises.filter((ex) => ex.topic === t.id);
-              const solvedInTopic = inTopic.filter((ex) => solvedIds.includes(ex.id));
-              countText = `${solvedInTopic.length}/${inTopic.length}`;
-              isActive = topicScope === 'custom' && selectedTopics.includes(t.id);
-            }
-
-            const handleClick = () => {
-              if (t.id === 'all') {
-                onSelectAllTopics();
-              } else if (t.id === 'mistakes') {
-                onSelectMistakes();
-              } else {
-                onToggleCoreTopic(t.id);
-              }
-            };
-
-            return (
-              <button
-                key={t.id}
-                type="button"
-                className={`chip${isActive ? ' active' : ''}`}
-                onClick={handleClick}
-              >
-                <span>{t.label}</span>
-                <span className="chip-count">{countText}</span>
-              </button>
+          {(() => {
+            const eligibleExercises = exercises.filter(
+              (ex) =>
+                (selectedLevel === 'all' || ex.level === selectedLevel) &&
+                (selectedMode !== 'fix' || ex.mode === 'fix'),
             );
-          })}
+
+            return TOPICS.map((t) => {
+              let countText = '';
+              let isActive = false;
+              let isDisabled = false;
+
+              if (t.id === 'mistakes') {
+                const mistakeCount = eligibleExercises.filter((ex) =>
+                  missedIds.includes(ex.id),
+                ).length;
+                countText = String(mistakeCount);
+                isActive = topicScope === 'mistakes';
+              } else if (t.id === 'all') {
+                const solvedInEligible = eligibleExercises.filter((ex) =>
+                  solvedIds.includes(ex.id),
+                ).length;
+                countText = `${solvedInEligible}/${eligibleExercises.length}`;
+                isActive = topicScope === 'all';
+              } else {
+                const inTopic = eligibleExercises.filter((ex) => ex.topic === t.id);
+                const solvedInTopic = inTopic.filter((ex) => solvedIds.includes(ex.id));
+                countText = `${solvedInTopic.length}/${inTopic.length}`;
+                isActive = topicScope === 'custom' && selectedTopics.includes(t.id);
+                isDisabled = inTopic.length === 0 && !isActive;
+              }
+
+              const handleClick = () => {
+                if (t.id === 'all') {
+                  onSelectAllTopics();
+                } else if (t.id === 'mistakes') {
+                  onSelectMistakes();
+                } else {
+                  onToggleCoreTopic(t.id);
+                }
+              };
+
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`chip${isActive ? ' active' : ''}`}
+                  aria-pressed={isActive}
+                  disabled={isDisabled}
+                  onClick={handleClick}
+                >
+                  <span>{t.label}</span>
+                  <span className="chip-count">{countText}</span>
+                </button>
+              );
+            });
+          })()}
         </div>
       </div>
     </section>
